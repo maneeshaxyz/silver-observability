@@ -29,14 +29,14 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "palette-classic"
+            "mode": "thresholds"
           },
           "decimals": 1,
           "mappings": [],
           "max": 100,
           "min": 0,
           "thresholds": {
-            "mode": "percentage",
+            "mode": "absolute",
             "steps": [
               {
                 "color": "green",
@@ -44,7 +44,7 @@
               },
               {
                 "color": "orange",
-                "value": 70
+                "value": 80
               },
               {
                 "color": "red",
@@ -100,12 +100,16 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
-                "value": 0
+                "value": 0,
+                "color": "green"
               },
               {
-                "color": "red",
-                "value": 80
+                "value": 80,
+                "color": "orange"
+              },
+              {
+                "value": 90,
+                "color": "red"
               }
             ]
           },
@@ -147,28 +151,12 @@
       "type": "gauge"
     },
     {
-      "fieldConfig": {
-        "defaults": {
-          "decimals": 1,
-          "mappings": [],
-          "max": 100,
-          "min": 0,
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": 0
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "percent"
-        },
-        "overrides": []
+      "id": 3,
+      "type": "gauge",
+      "title": "Disk Usage (%)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
       },
       "gridPos": {
         "h": 8,
@@ -176,39 +164,19 @@
         "x": 0,
         "y": 8
       },
-      "id": 3,
-      "options": {
-        "minVizHeight": 75,
-        "minVizWidth": 75,
-        "orientation": "auto",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "showThresholdLabels": false,
-        "showThresholdMarkers": true,
-        "sizing": "auto"
-      },
-      "pluginVersion": "12.3.0",
       "targets": [
         {
-          "expr": "100 - (node_filesystem_free_bytes{fstype!~'tmpfs|overlay'} / node_filesystem_size_bytes{fstype!~'tmpfs|overlay'} * 100)",
-          "legendFormat": "{{instance}} {{mountpoint}}",
+          "expr": "100 - (node_filesystem_free_bytes{fstype!~\"tmpfs|overlay\",mountpoint!=\"/boot/efi\"} / node_filesystem_size_bytes{fstype!~\"tmpfs|overlay\",mountpoint!=\"/boot/efi\"} * 100)",
+          "legendFormat": "{{mountpoint}}",
           "refId": "A"
         }
       ],
-      "title": "Disk Usage",
-      "type": "gauge"
-    },
-    {
       "fieldConfig": {
         "defaults": {
-          "decimals": 0,
-          "mappings": [],
+          "unit": "percent",
           "min": 0,
+          "max": 100,
+          "decimals": 1,
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -217,14 +185,33 @@
                 "value": 0
               },
               {
+                "color": "orange",
+                "value": 70
+              },
+              {
                 "color": "red",
-                "value": 80
+                "value": 90
               }
             ]
-          },
-          "unit": "bytes/sec"
+          }
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
         },
-        "overrides": []
+        "showThresholdMarkers": true
+      }
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Network Throughput (kB/s) — RX/TX/Total (top 5)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
       },
       "gridPos": {
         "h": 8,
@@ -232,32 +219,47 @@
         "x": 12,
         "y": 8
       },
-      "id": 4,
-      "options": {
-        "minVizHeight": 75,
-        "minVizWidth": 75,
-        "orientation": "auto",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "showThresholdLabels": false,
-        "showThresholdMarkers": true,
-        "sizing": "auto"
-      },
-      "pluginVersion": "12.3.0",
       "targets": [
         {
-          "expr": "rate(node_network_receive_bytes_total[5m]) + rate(node_network_transmit_bytes_total[5m])",
-          "legendFormat": "{{instance}} {{device}}",
+          "expr": "topk(5, sum by (device) (rate(node_network_receive_bytes_total[5m]))) / 1024",
+          "legendFormat": "RX {{device}}",
           "refId": "A"
+        },
+        {
+          "expr": "topk(5, sum by (device) (rate(node_network_transmit_bytes_total[5m]))) / 1024",
+          "legendFormat": "TX {{device}}",
+          "refId": "B"
+        },
+        {
+          "expr": "sum by (instance) (rate(node_network_receive_bytes_total[5m]) + rate(node_network_transmit_bytes_total[5m])) / 1024",
+          "legendFormat": "Total {{instance}}",
+          "refId": "C"
         }
       ],
-      "title": "Network Usage (RX + TX)",
-      "type": "gauge"
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kBps",
+          "decimals": 2,
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [
+            "last"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        },
+        "showPoints": "never",
+        "stacking": {
+          "mode": "none"
+        }
+      }
     }
   ],
   "preload": false,
