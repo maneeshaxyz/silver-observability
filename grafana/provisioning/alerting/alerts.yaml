@@ -1,201 +1,345 @@
 apiVersion: 1
 groups:
-    - orgId: 1
-      name: Sev-0
-      folder: Vitals Alerts
-      interval: 1m
-      rules:
-        - uid: cpu-critical
-          title: CPU-Critical
-          condition: A
-          data:
-            - refId: A
-              relativeTimeRange:
-                from: 600
-                to: 0
-              datasourceUid: prometheus
-              model:
-                editorMode: code
-                expr: 100 - (avg by (instance) (rate(node_cpu_seconds_total{mode='idle'}[5m])) * 100) > 90
-                instant: false
-                intervalMs: 1000
-                legendFormat: __auto
-                maxDataPoints: 43200
-                range: false
-                refId: A
-          noDataState: NoData
-          execErrState: Error
-          for: 3m
-          isPaused: false
-          annotations:
-            description: "CPU usage is above 90% on {{ $labels.instance }}"
-            summary: "Critical CPU usage detected"
-          labels:
-            severity: critical
-            component: cpu
-          notification_settings:
-            receiver: grafana-default-email
-        - uid: ram-critical
-          title: RAM-Critical
-          condition: A
-          data:
-            - refId: A
-              relativeTimeRange:
-                from: 600
-                to: 0
-              datasourceUid: prometheus
-              model:
-                editorMode: code
-                expr: ((1 - (avg_over_time(node_memory_MemAvailable_bytes[5m]) / avg_over_time(node_memory_MemTotal_bytes[5m]))) * 100) > 90
-                instant: false
-                intervalMs: 1000
-                legendFormat: __auto
-                maxDataPoints: 43200
-                range: false
-                refId: A
-          noDataState: NoData
-          execErrState: Error
-          for: 3m
-          isPaused: false
-          annotations:
-            description: "Memory usage is above 90% on {{ $labels.instance }}"
-            summary: "Critical memory usage detected"
-          labels:
-            severity: critical
-            component: memory
-          notification_settings:
-            receiver: grafana-default-email
-        - uid: disk-space-critical
-          title: Disk-Space-Critical
-          condition: A
-          data:
-            - refId: A
-              relativeTimeRange:
-                from: 600
-                to: 0
-              datasourceUid: prometheus
-              model:
-                editorMode: code
-                expr: |
-                  100 - (
-                    (node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs",mountpoint!~"/boot.*"} 
-                    / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs",mountpoint!~"/boot.*"}) * 100
-                  ) > 95
-                instant: false
-                intervalMs: 1000
-                legendFormat: "{{mountpoint}}"
-                maxDataPoints: 43200
-                range: false
-                refId: A
-          noDataState: NoData
-          execErrState: Error
-          for: 5m
-          isPaused: false
-          annotations:
-            description: "Disk usage is above 95% on {{ $labels.mountpoint }} ({{ $labels.instance }})"
-            summary: "Critical disk space alert - immediate action required"
-          labels:
-            severity: critical
-            component: storage
-          notification_settings:
-            receiver: grafana-default-email
-
-    - orgId: 1
-      name: Sev-1
-      folder: Vitals Alerts
-      interval: 1m
-      rules:
-        - uid: cpu-warning
-          title: CPU-Warning
-          condition: A
-          data:
-            - refId: A
-              relativeTimeRange:
-                from: 600
-                to: 0
-              datasourceUid: prometheus
-              model:
-                editorMode: code
-                expr: 100 - (avg by (instance) (rate(node_cpu_seconds_total{mode='idle'}[5m])) * 100) > 80
-                instant: false
-                intervalMs: 1000
-                legendFormat: __auto
-                maxDataPoints: 43200
-                range: false
-                refId: A
-          noDataState: NoData
-          execErrState: Error
-          for: 5m
-          isPaused: false
-          annotations:
-            description: "CPU usage is above 80% on {{ $labels.instance }}"
-            panel_id: 1
-          labels:
-            severity: warning
-            component: cpu
-          notification_settings:
-            receiver: grafana-default-email
-        - uid: ram-warning
-          title: RAM-Warning
-          condition: A
-          data:
-            - refId: A
-              relativeTimeRange:
-                from: 600
-                to: 0
-              datasourceUid: prometheus
-              model:
-                editorMode: code
-                expr: ((1 - (avg_over_time(node_memory_MemAvailable_bytes[5m]) / avg_over_time(node_memory_MemTotal_bytes[5m]))) * 100) > 80
-                instant: false
-                intervalMs: 1000
-                legendFormat: __auto
-                maxDataPoints: 43200
-                range: false
-                refId: A
-          noDataState: NoData
-          execErrState: Error
-          for: 5m
-          isPaused: false
-          annotations:
-            description: "Memory usage is above 80% on {{ $labels.instance }}"
-            summary: "Memory usage warning - monitor closely"
-          labels:
-            severity: warning
-            component: memory
-          notification_settings:
-            receiver: grafana-default-email
-        - uid: disk-space-warning
-          title: Disk-Space-Warning
-          condition: A
-          data:
-            - refId: A
-              relativeTimeRange:
-                from: 600
-                to: 0
-              datasourceUid: prometheus
-              model:
-                editorMode: code
-                expr: |
-                  100 - (
-                    (node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs",mountpoint!~"/boot.*"} 
-                    / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs",mountpoint!~"/boot.*"}) * 100
-                  ) > 85
-                instant: false
-                intervalMs: 1000
-                legendFormat: "{{mountpoint}}"
-                maxDataPoints: 43200
-                range: false
-                refId: A
-          noDataState: NoData
-          execErrState: Error
-          for: 5m
-          isPaused: false
-          annotations:
-            description: "Disk usage is above 85% on {{ $labels.mountpoint }} ({{ $labels.instance }})"
-            summary: "Disk space warning - action may be needed soon"
-          labels:
-            severity: warning
-            component: storage
-          notification_settings:
-            receiver: grafana-default-email
+  - orgId: 1
+    name: Sev0
+    folder: Vitals Alerts
+    interval: 2m
+    rules:
+      - uid: af7jwbs8xrtogd
+        title: CPU-Critical
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              editorMode: code
+              expr: 100 - (avg by (instance) (rate(node_cpu_seconds_total{mode='idle'}[5m])) * 100)
+              instant: true
+              intervalMs: 1000
+              legendFormat: __auto
+              maxDataPoints: 43200
+              range: false
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 90
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - C
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: C
+              type: threshold
+        dashboardUid: ""
+        panelId: 0
+        noDataState: NoData
+        execErrState: Error
+        for: 2m
+        annotations:
+          description: CPU goes over 90% for more than 5 mins.
+          summary: CPU usage over 90%
+        labels:
+          component: cpu
+          severity: critical
+        isPaused: false
+        notification_settings:
+          receiver: googlechat-contact-point
+      - uid: ff7jxfqyqvuv4c
+        title: RAM-Critical
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              editorMode: code
+              expr: ((1 - (avg_over_time(node_memory_MemAvailable_bytes[5m]) / avg_over_time(node_memory_MemTotal_bytes[5m]))) * 100)
+              instant: true
+              intervalMs: 1000
+              legendFormat: __auto
+              maxDataPoints: 43200
+              range: false
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 90
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - C
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: C
+              type: threshold
+        dashboardUid: ""
+        panelId: 0
+        noDataState: NoData
+        execErrState: Error
+        for: 2m
+        annotations:
+          description: RAM goes over 90% for more than 5 mins.
+          summary: RAM usage over 90%
+        labels:
+          component: memory
+          severity: critical
+        isPaused: false
+        notification_settings:
+          receiver: googlechat-contact-point
+      - uid: af7jz77ts9khsc
+        title: Disk-Critical
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              editorMode: code
+              expr: "100 - (\n  (node_filesystem_avail_bytes{fstype!~\"tmpfs|overlay|squashfs\",mountpoint!~\"/boot.*\"} \n  / node_filesystem_size_bytes{fstype!~\"tmpfs|overlay|squashfs\",mountpoint!~\"/boot.*\"}) * 100\n)"
+              instant: true
+              intervalMs: 1000
+              legendFormat: __auto
+              maxDataPoints: 43200
+              range: false
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 90
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - C
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: C
+              type: threshold
+        dashboardUid: ""
+        panelId: 0
+        noDataState: NoData
+        execErrState: Error
+        for: 2m
+        annotations:
+          description: Disk Used over 90% for more than 5 mins.
+          summary: Disk Used over 90%
+        labels:
+          component: storage
+          severity: critical
+        isPaused: false
+        notification_settings:
+          receiver: googlechat-contact-point
+  - orgId: 1
+    name: Sev1
+    folder: Vitals Alerts
+    interval: 10m
+    rules:
+      - uid: ff7k1bhtra6tcb
+        title: CPU-Warning
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              editorMode: code
+              expr: 100 - (avg by (instance) (rate(node_cpu_seconds_total{mode='idle'}[5m])) * 100)
+              instant: true
+              intervalMs: 1000
+              legendFormat: __auto
+              maxDataPoints: 43200
+              range: false
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 80
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - C
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: C
+              type: threshold
+        noDataState: NoData
+        execErrState: Error
+        for: 10m
+        annotations:
+          description: CPU goes over 80% for more than 10 mins.
+          summary: CPU usage over 80%
+        labels:
+          component: cpu
+          severity: warning
+        isPaused: false
+        notification_settings:
+          receiver: googlechat-contact-point
+      - uid: bf7k25d42qbr4f
+        title: RAM-Warning
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              editorMode: code
+              expr: "((1 - (avg_over_time(node_memory_MemAvailable_bytes[5m]) / avg_over_time(node_memory_MemTotal_bytes[5m]))) * 100) "
+              instant: true
+              intervalMs: 1000
+              legendFormat: __auto
+              maxDataPoints: 43200
+              range: false
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 80
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - C
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: C
+              type: threshold
+        noDataState: NoData
+        execErrState: Error
+        for: 10m
+        annotations:
+          description: Memory goes over 80% for more than 10 mins.
+          summary: Memory usage over 80%
+        isPaused: false
+        notification_settings:
+          receiver: googlechat-contact-point
+      - uid: df7k2eije5ngga
+        title: Disk-Warning
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              editorMode: code
+              expr: "100 - (\n  (node_filesystem_avail_bytes{fstype!~\"tmpfs|overlay|squashfs\",mountpoint!~\"/boot.*\"} \n  / node_filesystem_size_bytes{fstype!~\"tmpfs|overlay|squashfs\",mountpoint!~\"/boot.*\"}) * 100\n)"
+              instant: true
+              intervalMs: 1000
+              legendFormat: __auto
+              maxDataPoints: 43200
+              range: false
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 80
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - C
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: C
+              type: threshold
+        noDataState: NoData
+        execErrState: Error
+        for: 10m
+        annotations:
+          description: Disk usage goes over 80% for more than 10 mins.
+          summary: Disk usage over 80%
+        labels:
+          component: storage
+          severity: warning
+        isPaused: false
+        notification_settings:
+          receiver: googlechat-contact-point
